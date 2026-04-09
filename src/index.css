@@ -1,0 +1,2082 @@
+/* =======================================================================
+   [TOKENS] — Design System (Dark Glass + AI/Tech)
+   Used by: Global (Topbar / BottomBar / Landing / Dashboard / Wizard / Results)
+   ======================================================================= */
+
+:root{
+  /* Brand / Accent (RGB for glows) */
+  --cyan: 0, 240, 255;
+  --violet: 140, 70, 255;
+  --blue: 45, 140, 255;
+
+  /* Surfaces */
+  --bg0:#070A14;
+  --bg1:#0A1026;
+
+  /* Text */
+  --text:#EAF0FF;
+  --muted: rgba(234,240,255,.72);
+
+  /* Glass */
+  --glass: rgba(255,255,255,.06);
+  --glass2: rgba(255,255,255,.04);
+  --stroke: rgba(255,255,255,.12);
+  --stroke2: rgba(255,255,255,.18);
+
+  /* Shadows / Glows */
+  --shadow: 0 16px 50px rgba(0,0,0,.55);
+  --shadowSoft: 0 10px 30px rgba(0,0,0,.40);
+
+  --glow: 0 0 0 4px rgba(var(--cyan), .14), 0 0 28px rgba(var(--violet), .18);
+  --glowStrong: 0 0 0 4px rgba(var(--cyan), .22), 0 0 42px rgba(var(--violet), .25);
+
+  /* Radii */
+  --r12: 12px;
+  --r16: 16px;
+  --r18: 18px;
+  --r22: 22px;
+
+  /* Spacing */
+  --pad: 18px;
+
+  /* =====================================================================
+     [SHELL/LAYOUT] — Desktop System (OBLIGATORIO)
+     Used by: App shell + Topbar + Content + BottomBar alignment
+     ===================================================================== */
+  --shell-max: 1120px;
+  --shell-pad-x: 18px;                 /* lateral padding global */
+  --shell-inner: min(var(--shell-max), calc(100% - (var(--shell-pad-x) * 2)));
+
+  /* Bottom dock (BottomBar) reserved space */
+  --dock-h: 96px;                      /* reserva base (botones + paddings) */
+  --dock-safe: calc(var(--dock-h) + env(safe-area-inset-bottom));
+
+  /* =====================================================================
+     [MOTION] — Tokens globales (aplicados en transitions existentes)
+     ===================================================================== */
+  --dur-fast: .16s;
+  --dur-med: .22s;
+  --dur-slow: .32s;
+  --ease: cubic-bezier(.2,.8,.2,1);
+
+  /* Native controls (dropdown/date) */
+  color-scheme: dark;
+  --menuBg: rgba(12, 16, 32, .98);
+  --menuText: rgba(234,240,255,.95);
+}
+
+/* =======================================================================
+   [BASE] — Reset + Typography + Background + Selection + Scroll
+   Used by: Global
+   ======================================================================= */
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+
+html{
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+
+  /* [FIX] Fondo base uniforme también en el canvas del navegador */
+  background: linear-gradient(180deg, var(--bg0), var(--bg1));
+  background-color: var(--bg0);
+  color-scheme: dark;
+}
+
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color: var(--text);
+  background:
+    radial-gradient(1200px 650px at 20% -10%, rgba(var(--violet), .28), transparent 55%),
+    radial-gradient(900px 520px at 90% 10%, rgba(var(--cyan), .22), transparent 50%),
+    radial-gradient(1000px 700px at 30% 120%, rgba(var(--blue), .18), transparent 55%),
+    linear-gradient(180deg, var(--bg0), var(--bg1));
+  background-color: var(--bg0);
+
+  overflow-x:hidden;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Scroll estable */
+  overscroll-behavior-y: none;
+}
+
+/* [FIX] Evita “doble tono” sin romper móvil (fixed solo donde no da jank) */
+@media (hover: hover) and (pointer: fine){
+  body{ background-attachment: fixed; }
+}
+
+/* Subtle noise overlay (premium grain) */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+
+#root{
+  min-height: 100dvh;
+}
+
+a{ color: inherit; }
+::selection{ background: rgba(var(--cyan), .22); }
+
+/* Make taps feel premium */
+:where(a, button, input, textarea, select, [role="button"]){
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prefer reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =======================================================================
+   [UTILS] — Small helpers
+   Used by: Various components/pages
+   ======================================================================= */
+
+/* safe-area utility (kept for compatibility) */
+.safe{
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
+.center{
+  min-height: 100dvh;
+  display:grid;
+  place-items:center;
+  padding: var(--pad);
+}
+
+.stack{ display:grid; gap: 12px; }
+.stack-lg{ display:grid; gap: 16px; }
+
+.kicker{
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+
+/* =======================================================================
+   [SHELL/LAYOUT] — Mobile-first + Desktop pro alignment (OBLIGATORIO)
+   Used by: App.jsx layout wrapper, Topbar, BottomBar, Content
+   ======================================================================= */
+
+.app-shell{
+  min-height: 100dvh;
+
+  /* single source of truth for lateral padding */
+  padding-left: var(--shell-pad-x);
+  padding-right: var(--shell-pad-x);
+  padding-top: var(--pad);
+
+  /* single source of truth: reserve space for bottom dock + safe-area */
+  padding-bottom: calc(var(--dock-safe) + 16px);
+}
+
+/* Align the main blocks to the same width without forcing new wrappers */
+:where(.topbar, .content, .bottomBar-inner){
+  width: var(--shell-inner);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Prevent “double padding” when inner cards already have padding */
+:where(.content){
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Responsive shell tuning */
+@media (min-width: 720px){
+  :root{
+    --shell-pad-x: 24px;
+    --dock-h: 102px;
+  }
+  .h1{ font-size: 34px; }
+}
+
+@media (min-width: 1100px){
+  :root{
+    --shell-pad-x: 28px;
+    --shell-max: 1180px; /* desktop no colapsado */
+  }
+}
+
+/* =======================================================================
+   [GLASS] — Cards / Sheen / Glowline
+   Used by: Most cards, panels, overlays
+   ======================================================================= */
+
+.glass{
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+  border: 1px solid var(--stroke);
+  border-radius: var(--r22);
+  box-shadow: var(--shadowSoft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.glass.pad{ padding: 16px; }
+.glass.pad-lg{ padding: 18px; }
+.glass.soft{
+  background: rgba(255,255,255,.04);
+  box-shadow: 0 12px 34px rgba(0,0,0,.38);
+}
+
+.glowline{
+  position:relative;
+  overflow:hidden;
+}
+.glowline::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  background:
+    radial-gradient(420px 220px at 25% 0%, rgba(var(--violet), .26), transparent 60%),
+    radial-gradient(420px 220px at 85% 15%, rgba(var(--cyan), .22), transparent 55%);
+  filter: blur(18px);
+  opacity:.9;
+  pointer-events:none;
+}
+
+/* =======================================================================
+   [TYPE] — Headings + body
+   Used by: Landing / Dashboard / Wizard / Results
+   ======================================================================= */
+
+.h1{
+  margin: 10px 0 0;
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.h2{
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -.01em;
+}
+.p{
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+/* =======================================================================
+   [CHIPS/PILLS] — Dense info UI
+   Used by: Dashboard / Results
+   ======================================================================= */
+
+.pills{ display:flex; flex-wrap:wrap; gap: 8px; row-gap: 8px; }
+.pill{
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: rgba(255,255,255,.04);
+  opacity: .95;
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+
+  /* anti overflow */
+  min-width: 0;
+}
+.pill strong{ font-weight: 700; }
+.pill.dot::before{
+  content:"";
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(var(--cyan), .9);
+  box-shadow: 0 0 0 3px rgba(var(--cyan), .14), 0 0 14px rgba(var(--cyan), .22);
+}
+.pill.tiny{ padding: 6px 10px; font-size: 11px; }
+.pill-warn{ border-color: rgba(255,210,90,.22); background: rgba(255,210,90,.08); }
+
+/* =======================================================================
+   [CONTROLS] — Buttons / Inputs / Focus
+   Used by: Wizard / Dashboard / Results
+   ======================================================================= */
+
+/* focus ring premium */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible{
+  outline: none;
+  box-shadow: var(--glow);
+}
+
+/* buttons */
+.btn{
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap: 10px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  text-decoration:none;
+  cursor:pointer;
+  user-select:none;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-med) var(--ease),
+    background var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease),
+    box-shadow var(--dur-med) var(--ease);
+}
+.btn:active{ transform: translateY(1px) scale(.985); }
+
+.btn-primary{
+  color: #081022;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.86));
+  box-shadow: 0 14px 40px rgba(0,0,0,.35);
+}
+.btn-primary:hover{ filter: brightness(1.02); }
+
+.btn-ghost{
+  color: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.04);
+  border-color: rgba(255,255,255,.14);
+}
+.btn-ghost:hover{
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.20);
+}
+
+.btn:disabled,
+.btn.is-disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none !important;
+  box-shadow: none !important;
+}
+
+/* ===== Wizard: Cantidad (stepper) fix mobile ===== */
+
+.qtyRow{
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.stepper{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0; /* clave para que el input pueda encogerse/crecer bien */
+}
+
+.input.qty{
+  flex: 1;
+  min-width: 72px;      /* para que SIEMPRE se vea el número */
+  width: 100%;
+  text-align: center;
+  padding-left: 10px;
+  padding-right: 10px;
+  overflow: visible;
+}
+
+/* si tus botones están “comiéndose” el espacio */
+.stepBtn{
+  flex: 0 0 38px; /* ancho consistente para + y - */
+}
+
+/* el select de unidad no debe robar todo el ancho */
+.select.unit{
+  flex: 0 0 42%;
+  min-width: 120px;
+}
+
+/* Mobile: si queda apretado, apila */
+@media (max-width: 520px){
+  .qtyRow{
+    display: grid;          /* más estable que flex aquí */
+    gap: 10px;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .stepper{
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px; /* el centro puede crecer */
+    gap: 8px;
+  }
+
+  .input.qty{
+    width: 100%;
+    min-width: 0;           /* CLAVE: deja que el input se ajuste sin cortar texto */
+    padding-left: 12px;
+    padding-right: 12px;
+    font-variant-numeric: tabular-nums; /* números más legibles */
+  }
+
+  .select.unit{
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    height: 44px;
+  }
+}
+
+@media (max-width: 520px){
+  .input.qty{
+    font-size: 16px; /* evita zoom raro en iOS y mejora legibilidad */
+  }
+}
+
+/* =======================================================================
+   [TOPBAR] — Header row
+   Used by: Topbar.jsx
+   ======================================================================= */
+
+.topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.iconbtn{
+  height: 40px;
+  width: 40px;
+  border-radius: 14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.04);
+  cursor:pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease),
+    filter var(--dur-med) var(--ease);
+}
+.iconbtn:hover{ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.20); }
+.iconbtn:active{ transform: translateY(1px) scale(.985); }
+
+.iconbtn.danger{ border-color: rgba(255,90,110,.24); }
+.iconbtn.danger:hover{ background: rgba(255,90,110,.08); border-color: rgba(255,90,110,.32); }
+
+/* =======================================================================
+   [WIZARD] — Inputs / Grid / Stepper / Toggles
+   Used by: Wizard.jsx
+   ======================================================================= */
+
+.grid2{ display:grid; gap: 12px; }
+@media(min-width:720px){ .grid2{ grid-template-columns: 1fr 1fr; } }
+
+.field{ display:grid; gap: 8px; }
+.field-label{
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+  opacity:.85;
+}
+.req{ color: rgba(var(--cyan), .9); }
+
+.input, .select, .textarea{
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.94);
+  padding: 12px 12px;
+  outline: none;
+  transition:
+    border-color var(--dur-med) var(--ease),
+    background var(--dur-med) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-med) var(--ease);
+  max-width: 100%;
+}
+.input:hover,.select:hover,.textarea:hover{ background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.20); }
+.input.is-invalid{ border-color: rgba(255,70,90,.42); box-shadow: 0 0 0 4px rgba(255,70,90,.10); }
+
+.select{
+  appearance:none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(255,255,255,.7) 50%),
+    linear-gradient(135deg, rgba(255,255,255,.7) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(1em + 4px), calc(100% - 12px) calc(1em + 4px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+
+  /* reinforce contrast for closed state */
+  background-color: rgba(255,255,255,.04);
+  color: var(--menuText);
+}
+.textarea{ resize: vertical; min-height: 44px; }
+.textarea.mono, .pre{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+/* premium select/options readability */
+select, option, optgroup{
+  background-color: var(--menuBg) !important;
+  color: var(--menuText) !important;
+}
+select option:checked{
+  background: rgba(var(--cyan), .18) !important;
+  color: var(--menuText) !important;
+}
+select option:hover{
+  background: rgba(var(--violet), .18) !important;
+}
+
+/* focus ring premium also on select */
+.select:focus-visible{
+  box-shadow: var(--glowStrong);
+  border-color: rgba(255,255,255,.22);
+}
+
+/* date input (icon/text) */
+input[type="date"].input{
+  color: var(--menuText);
+}
+input[type="date"].input::-webkit-calendar-picker-indicator{
+  opacity: .78;
+  filter: invert(1);
+}
+
+/* optional scrollbar on some browsers */
+@supports selector(::-webkit-scrollbar){
+  select{ scrollbar-color: rgba(255,255,255,.25) transparent; }
+}
+
+.sectionHead{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.cardline{ border-radius: 18px; }
+.lineHead{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+
+/* Stepper */
+.qtyRow{ display:grid; gap: 10px; }
+@media(min-width:720px){ .qtyRow{ grid-template-columns: 1fr 180px; align-items:center; } }
+
+.stepper{
+  display:grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items:center;
+  gap: 8px;
+}
+.stepBtn{
+  height: 44px; width: 44px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.92);
+  cursor:pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease),
+    filter var(--dur-med) var(--ease);
+}
+.stepBtn:hover{ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.20); }
+.stepBtn:active{ transform: translateY(1px) scale(.985); }
+
+.input.qty{ text-align:center; font-weight: 800; letter-spacing:.02em; }
+.select.unit{ height: 44px; }
+
+/* Toggles */
+.toggleRow{ display:flex; flex-wrap:wrap; gap: 10px; }
+.toggle{
+  display:inline-flex; align-items:center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.03);
+}
+.toggle input{ display:none; }
+.toggle-ui{
+  width: 38px; height: 22px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06);
+  position:relative;
+  transition: background var(--dur-med) var(--ease), border-color var(--dur-med) var(--ease), box-shadow var(--dur-med) var(--ease);
+}
+.toggle-ui::after{
+  content:"";
+  width: 18px; height: 18px; border-radius: 999px;
+  position:absolute; top: 1px; left: 1px;
+  background: rgba(255,255,255,.85);
+  transition: transform var(--dur-med) var(--ease);
+}
+.toggle input:checked + .toggle-ui{
+  background: rgba(var(--cyan), .18);
+  border-color: rgba(var(--cyan), .28);
+  box-shadow: 0 0 0 4px rgba(var(--cyan), .10);
+}
+.toggle input:checked + .toggle-ui::after{ transform: translateX(16px); }
+.toggle-label{ font-size: 13px; opacity: .92; font-weight: 700; }
+
+/* =======================================================================
+   [BOTTOMNAV] — BottomBar (sticky dock)
+   Used by: BottomBar.jsx
+   ======================================================================= */
+
+.bottomBar{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+
+  /* align with shell padding (no random side gaps) */
+  padding-left: var(--shell-pad-x);
+  padding-right: var(--shell-pad-x);
+
+  padding-top: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+
+  pointer-events: none;
+  z-index: 40;
+}
+
+.bottomBar-inner{
+  pointer-events: all;
+  padding: 10px;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(10,14,26,.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.bottomBar-actions{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bottomBar-actions .btn{ height: 48px; }
+
+@media(min-width:720px){
+  .bottomBar-actions{ grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* =======================================================================
+   [TOAST] — Overlay message
+   Used by: Toast.jsx
+   ======================================================================= */
+
+.toast{
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 14px;
+  width: min(560px, calc(100% - 24px));
+  z-index: 50;
+  display:flex;
+  gap: 10px;
+  padding: 12px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(10,14,26,.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+.toast-icon{
+  height: 34px; width: 34px;
+  border-radius: 14px;
+  display:grid; place-items:center;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+}
+.toast.error{ border-color: rgba(255,90,110,.25); }
+.toast.success{ border-color: rgba(90,255,180,.20); }
+.toast-title{ font-weight: 900; letter-spacing: -.01em; }
+.toast-msg{ font-size: 13px; color: rgba(234,240,255,.74); margin-top: 2px; }
+
+/* =======================================================================
+   [TABLE] — Results tables
+   Used by: Results.jsx / blocks
+   ======================================================================= */
+
+.tableWrap{ overflow:auto; border-radius: 18px; border: 1px solid rgba(255,255,255,.10); }
+.table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+.table th, .table td{
+  padding: 12px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  vertical-align: top;
+}
+.table th{
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .80;
+  text-align: left;
+  background: rgba(255,255,255,.03);
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.04);
+  font-weight: 900;
+  letter-spacing: .03em;
+  font-size: 12px;
+}
+
+.cellSub{ display:flex; flex-wrap:wrap; gap: 10px; margin-top: 8px; opacity:.92; }
+.mini{ display:inline-flex; align-items:center; gap: 6px; font-size: 12px; opacity:.86; }
+.noteTiny{ margin-top: 8px; font-size: 12px; color: rgba(234,240,255,.72); line-height: 1.35; }
+
+.status{
+  display:inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.03);
+  font-weight: 800;
+  font-size: 12px;
+}
+.status.ok{ border-color: rgba(90,255,180,.22); background: rgba(90,255,180,.08); }
+.status.warn{ border-color: rgba(255,210,90,.22); background: rgba(255,210,90,.08); }
+.status.bad{ border-color: rgba(255,90,110,.22); background: rgba(255,90,110,.08); }
+.status.info{ border-color: rgba(var(--cyan), .22); background: rgba(var(--cyan), .08); }
+.status.neutral{ opacity:.86; }
+
+/* =======================================================================
+   [BLOCKS] — Notes / Pre / Table-in-block
+   Used by: Results / Wizard summaries
+   ======================================================================= */
+
+.block.important{ border-color: rgba(255,210,90,.18); }
+.block.note{ border-color: rgba(var(--cyan), .16); }
+.block.table{ border-color: rgba(var(--violet), .16); }
+
+.pre{
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.03);
+  color: rgba(234,240,255,.88);
+}
+
+/* table inside blocks */
+.blockTable .table{ min-width: 560px; }
+.blockTable td{ color: rgba(234,240,255,.86); }
+
+/* [FIX] Anti overflow horizontal (móvil) */
+:where(section, .glass, .glass.soft, .glass.pad, .glass.pad-lg){
+  max-width: 100%;
+}
+.block{ overflow: hidden; }
+.blockHead{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.blockHead .pill{ max-width: 100%; }
+
+/* =======================================================================
+   [FAB] — Add line button
+   Used by: Wizard / Dashboard (where applicable)
+   ======================================================================= */
+
+.fab{
+  position: fixed;
+  right: calc(var(--shell-pad-x) + 2px);
+  bottom: calc(env(safe-area-inset-bottom) + 92px); /* encima del BottomBar */
+  height: 54px;
+  width: 54px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.16);
+  background:
+    radial-gradient(220px 120px at 30% 20%, rgba(var(--cyan), .22), transparent 55%),
+    radial-gradient(220px 120px at 80% 40%, rgba(var(--violet), .18), transparent 55%),
+    rgba(255,255,255,.06);
+  color: rgba(255,255,255,.95);
+  display:grid;
+  place-items:center;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor:pointer;
+  z-index: 40;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease),
+    box-shadow var(--dur-med) var(--ease);
+}
+.fab:hover{ filter: brightness(1.05); border-color: rgba(255,255,255,.22); }
+.fab:active{ transform: translateY(1px) scale(.985); }
+.fab:focus-visible{ box-shadow: var(--glowStrong); }
+
+/* highlight sutil de línea nueva */
+.cardline.is-new{
+  border-color: rgba(var(--cyan), .24);
+  box-shadow: 0 0 0 4px rgba(var(--cyan), .10), 0 18px 44px rgba(0,0,0,.42);
+}
+
+/* =======================================================================
+   [RESULTS] — Tabs / KPIs / Charts / AI overlay
+   Used by: Results.jsx
+   ======================================================================= */
+
+.tabsBar{
+  display:flex;
+  gap:10px;
+  overflow:auto;
+  padding: 2px 2px 10px;
+  scroll-snap-type: x mandatory;
+}
+
+.tabBtn{
+  scroll-snap-align: start;
+  min-width: 132px;
+  border-radius: 18px;
+  padding: 12px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  color: rgba(234,240,255,.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease),
+    box-shadow var(--dur-med) var(--ease);
+  cursor:pointer;
+  position: relative;
+}
+.tabBtn:hover{ filter: brightness(1.05); border-color: rgba(255,255,255,.22); }
+.tabBtn:active{ transform: translateY(1px) scale(.985); }
+.tabBtn.is-active{
+  border-color: rgba(var(--cyan), .26);
+  box-shadow: 0 0 0 4px rgba(var(--cyan), .10), var(--shadow);
+}
+.tabBtn.is-locked{
+  opacity: .55;
+  cursor: not-allowed;
+  filter: saturate(.9);
+}
+.tabIcon{ display:grid; place-items:center; }
+.tabLabel{ font-weight: 700; letter-spacing: .2px; }
+.tabLock{ margin-left:auto; opacity: .9; font-weight: 900; }
+
+.kpiGrid{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 860px){
+  .kpiGrid{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.kpi{
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 12px 12px;
+  background: rgba(255,255,255,.04);
+}
+.kpiTop{ display:flex; gap:10px; align-items:center; }
+.kpiIcon{
+  height: 34px; width: 34px;
+  border-radius: 14px;
+  display:grid; place-items:center;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+}
+.kpiLabel{ opacity:.82; font-weight: 700; }
+.kpiValue{ font-size: 26px; font-weight: 900; margin-top: 8px; letter-spacing: .4px; }
+.kpiHint{ opacity:.7; font-size: 12px; margin-top: 2px; }
+
+.softDivider{
+  height: 1px;
+  background: rgba(255,255,255,.10);
+  margin: 14px 0;
+}
+
+.chips{ display:flex; flex-wrap: wrap; gap:10px; }
+.chip{
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  display:flex; gap:10px; align-items:center;
+}
+.chipMeta{
+  height: 22px; min-width: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display:grid; place-items:center;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.22);
+  opacity:.92;
+  font-weight: 800;
+}
+.chip.warn{
+  border-color: rgba(255, 209, 102, .28);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, .10);
+}
+
+.riskRow{
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 12px;
+  display:flex;
+  gap: 12px;
+  align-items:center;
+  background: rgba(255,255,255,.04);
+}
+.riskMeta{ flex: 1; opacity:.88; }
+@media (max-width: 560px){
+  .riskRow{ flex-direction: column; align-items: flex-start; }
+}
+
+/* Charts card */
+.chartCard{
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.03);
+  padding: 10px;
+  transition: box-shadow var(--dur-med) var(--ease), border-color var(--dur-med) var(--ease);
+}
+.chartCard svg{ overflow: visible; }
+
+.chartCard .recharts-text,
+.chartCard .recharts-cartesian-axis-tick-value{
+  fill: rgba(234, 240, 255, 0.72) !important;
+}
+.chartCard .recharts-cartesian-axis-line,
+.chartCard .recharts-cartesian-axis-tick-line{
+  stroke: rgba(255, 255, 255, 0.18) !important;
+}
+.chartCard .recharts-cartesian-grid-horizontal line,
+.chartCard .recharts-cartesian-grid-vertical line{
+  stroke: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Recharts bars: accent azul (scoped y no destructivo) */
+.chartCard .recharts-bar-rectangle path,
+.chartCard .recharts-bar-rectangle rect{
+  fill: rgba(16, 185, 255, 0.92) !important;
+  stroke: rgba(0, 255, 209, 0.22) !important;
+  stroke-width: 1 !important;
+  filter:
+    drop-shadow(0 10px 22px rgba(16, 185, 255, 0.18))
+    drop-shadow(0 0 18px rgba(0, 255, 209, 0.10));
+}
+
+/* Tooltip glass */
+.chartCard .recharts-default-tooltip{
+  background: rgba(12, 16, 32, 0.98) !important;
+  border: 1px solid rgba(0, 255, 209, 0.22) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55) !important;
+}
+.chartCard .recharts-tooltip-label{
+  color: rgba(234, 240, 255, 0.92) !important;
+  font-weight: 900 !important;
+}
+.chartCard .recharts-tooltip-item{
+  color: rgba(234, 240, 255, 0.86) !important;
+}
+.chartCard .recharts-tooltip-cursor{
+  fill: rgba(0, 255, 209, 0.08) !important;
+}
+
+/* Micro glow on hover (desktop only feel) */
+@media (hover: hover) and (pointer: fine){
+  .chartCard:hover{
+    box-shadow: 0 0 0 4px rgba(0, 255, 209, 0.08), var(--shadow);
+    border-color: rgba(0, 255, 209, 0.18);
+  }
+}
+
+/* AI overlay */
+.aiOverlay{
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display:grid;
+  place-items:center;
+  padding: 18px;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.aiCard{
+  width: min(720px, 100%);
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 90px rgba(0,0,0,.55);
+}
+.aiTop{ display:flex; justify-content: space-between; align-items:center; gap: 10px; }
+.aiTimeline{ margin-top: 14px; display:grid; gap: 10px; }
+.aiStep{ display:flex; gap: 10px; align-items:center; opacity:.72; }
+.aiStep .aiDot{
+  height: 10px; width: 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.22);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.06);
+}
+.aiStep.active{ opacity: 1; }
+.aiStep.active .aiDot{
+  background: rgba(var(--cyan), .9);
+  box-shadow: 0 0 0 4px rgba(var(--cyan), .18);
+}
+.aiStep.done{ opacity: .92; }
+.aiStep.done .aiDot{
+  background: rgba(120, 255, 180, .9);
+  box-shadow: 0 0 0 4px rgba(120, 255, 180, .16);
+}
+.aiText{ font-weight: 700; letter-spacing: .2px; opacity:.9; }
+.aiHint{ margin-top: 14px; }
+
+.spin{ animation: spin 1.1s linear infinite; }
+@keyframes spin{ to { transform: rotate(360deg); } }
+
+/* =======================================================================
+   [CTA/BUTTON SPECIALS] — Specific premium buttons
+   Used by: Results.jsx / Dashboard.jsx
+   ======================================================================= */
+
+/* Results: back to dashboard */
+.btn-backDash{
+  width: fit-content;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 120% at 15% 0%, rgba(var(--cyan), .16) 0%, rgba(255,255,255,.06) 48%, rgba(0,0,0,.18) 100%),
+    rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.16);
+  color: rgba(234,240,255,.92);
+  font-weight: 900;
+  letter-spacing: .2px;
+  text-decoration: none;
+  box-shadow: 0 18px 60px rgba(0,0,0,.45), 0 0 0 4px rgba(var(--cyan), .06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-med) var(--ease),
+    box-shadow var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease);
+}
+.btn-backDash:hover{
+  filter: brightness(1.06);
+  border-color: rgba(var(--cyan), .26);
+  box-shadow: 0 22px 70px rgba(0,0,0,.52), 0 0 0 5px rgba(var(--cyan), .10);
+}
+.btn-backDash:active{ transform: translateY(1px) scale(.985); }
+.btn-backDash:focus-visible{
+  outline: none;
+  box-shadow: 0 22px 70px rgba(0,0,0,.52), 0 0 0 6px rgba(var(--cyan), .16);
+}
+.btn-backDashWrap{ display:flex; justify-content:flex-start; }
+
+/* Dashboard: PDF premium button */
+.dashActions{
+  display:flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-pdf{
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--cyan), .22);
+  background:
+    radial-gradient(120% 120% at 18% 0%, rgba(var(--cyan), .18) 0%, rgba(109,40,217,.12) 48%, rgba(0,0,0,.10) 100%),
+    rgba(255,255,255,.045);
+  box-shadow: 0 18px 60px rgba(0,0,0,.45), 0 0 0 4px rgba(var(--cyan), .06);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-med) var(--ease),
+    box-shadow var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease);
+}
+.btn-pdf:hover{
+  filter: brightness(1.07);
+  border-color: rgba(var(--cyan), .34);
+  box-shadow: 0 22px 70px rgba(0,0,0,.52), 0 0 0 6px rgba(var(--cyan), .10);
+}
+.btn-pdf:active{ transform: translateY(1px) scale(.985); }
+.btn-pdf.is-disabled{
+  opacity: .55;
+  cursor: not-allowed;
+  filter: grayscale(.15);
+  box-shadow: none;
+}
+.btn-pdf.is-loading{ pointer-events: none; }
+
+.btn-pdf .btnShine{
+  position:absolute;
+  inset:-40%;
+  transform: rotate(14deg) translateX(-30%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent);
+  animation: btnshine 1.6s linear infinite;
+  opacity: .9;
+}
+.btn-pdf.is-disabled .btnShine{ display:none; }
+
+@keyframes btnshine{
+  0%{ transform: rotate(14deg) translateX(-60%); }
+  100%{ transform: rotate(14deg) translateX(60%); }
+}
+
+/* =======================================================================
+  [LANDING] — Hero card + CTAs (sellable demo)
+  Used by: pages/Landing.jsx
+  ======================================================================= */
+
+.landingCard{
+  width: min(620px, 100%);
+}
+
+.landingBadgeRow{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+}
+
+.landingBadge{
+  width: fit-content;
+}
+
+.landingBadgeSub{
+  opacity: .7;
+}
+
+.landingMiniKpis{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content:flex-end;
+  margin-top: 2px;
+}
+
+.miniKpi{
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  opacity: .86;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.miniKpiDot{
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(var(--cyan), .95);
+  box-shadow: 0 0 0 3px rgba(var(--cyan), .14), 0 0 16px rgba(var(--cyan), .18);
+}
+.miniKpiDot.violet{
+  background: rgba(var(--violet), .95);
+  box-shadow: 0 0 0 3px rgba(var(--violet), .12), 0 0 18px rgba(var(--violet), .16);
+}
+
+.landingTitle{ margin-top: 14px; }
+.landingSub{ margin-top: 10px; }
+.landingCtas{ margin-top: 16px; }
+.landingPills{ margin-top: 14px; }
+
+/* CTA polish (sin cambiar tus clases base) */
+.landingPrimaryCta{
+  justify-content:space-between;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.landingSecondaryCta{
+  justify-content:center;
+  gap: 10px;
+}
+
+/* Desktop: más respiración sin sentirse estrecho */
+@media (min-width: 720px){
+  .landingCard{ width: min(680px, 100%); }
+}
+
+/* =======================================================================
+  [DASHBOARD] — Hero + KPIs + actions
+  Used by: pages/Dashboard.jsx
+  ======================================================================= */
+
+.dashHero{ margin-top: 6px; }
+.dashPills{ margin-bottom: 12px; }
+.dashKpis{ margin-top: 12px; }
+.dashSub{ margin-top: 12px; }
+.dashActionsTight{ margin-top: 14px; }
+.dashHint{ margin-top: 12px; opacity: .88; }
+
+/* Buttons: misma altura y distribución consistente */
+.dashBtn{ width: 100%; }
+@media (min-width: 720px){
+  .dashBtn{ width: auto; }
+}
+
+/* =======================================================================
+  [WIZARD] — Header meta + lines + blocks
+  Used by: pages/Wizard.jsx
+  ======================================================================= */
+
+.wizardMeta{ margin-top: 6px; }
+.wizardMetaGrid{ margin-top: 14px; }
+.wizardSection{ margin-top: 14px; }
+.wizardHelp{ margin-top: 6px; }
+.wizardLines{ margin-top: 12px; }
+.wizardLineGrid{ margin-top: 10px; }
+.wizardToggles{ margin-top: 10px; }
+.wizardExtraGrid{ margin-top: 10px; }
+.wizardLinePill{ opacity: .95; }
+
+.lineActions{
+  display:flex;
+  gap: 10px;
+  align-items:center;
+}
+
+.chevRight{ transform: rotate(-90deg); }
+
+.wizardBlocks{ margin-top: 12px; }
+
+/* Nota: margen inferior moderado (el dock-safe ya existe en .app-shell) */
+.wizardObservations{ margin-bottom: 18px; }
+.wizardObsArea{ margin-top: 10px; }
+
+/* Optional: shake marker hook (si quieres efectos extra más adelante) */
+.is-shake{}
+
+/* =======================================================================
+  [WIZARD / BLOCKS SCROLL]
+  Used by: pages/Wizard.jsx (Bloques adicionales + Observaciones)
+  ======================================================================= */
+
+.hScroll{
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+}
+
+.hScrollHint{ position: relative; }
+.hScrollHint::after{
+  content:"";
+  position:absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 38px;
+  pointer-events:none;
+  background: linear-gradient(90deg, transparent, rgba(7,10,20,.72));
+  opacity: .9;
+}
+
+.hScroll::-webkit-scrollbar{ height: 10px; }
+.hScroll::-webkit-scrollbar-track{ background: rgba(255,255,255,.03); border-radius: 999px; }
+.hScroll::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.14); border-radius: 999px; }
+.hScroll::-webkit-scrollbar-thumb:hover{ background: rgba(255,255,255,.18); }
+
+.textarea{ max-width: 100%; }
+
+.textarea-table{
+  min-width: 760px;
+  width: max-content;
+  white-space: pre;
+  overflow: auto;
+}
+
+.textarea-free,
+.wizardObsArea{
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 420px){
+  .textarea-table{ min-width: 680px; }
+}
+/* =======================================================================
+   [APP SHELL BACKGROUND CLAMP] — Fix double tone (Landing/Wizard)
+   Used by: App.jsx (.app-shell--bg, .content-surface)
+   Goal: one single canvas paint, pages stay transparent unless they must be glass cards.
+   ======================================================================= */
+
+.app-shell--bg{
+  /* Forces a single consistent surface behind all pages */
+  background: transparent;
+}
+
+/* The actual content canvas: keeps backgrounds from “stacking” visually */
+.content-surface{
+  position: relative;
+  min-height: 100dvh;
+
+  /* Key: keep content transparent but isolate blending/overlays */
+  background: transparent;
+  isolation: isolate;
+
+  /* No accidental horizontal overflow */
+  max-width: 100%;
+}
+
+/* If any page wrapper paints a gradient, it will be visually isolated and not band with body */
+.content-surface::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  /* Mirror the body background (single source of truth) */
+  background:
+    radial-gradient(1200px 650px at 20% -10%, rgba(var(--violet), .28), transparent 55%),
+    radial-gradient(900px 520px at 90% 10%, rgba(var(--cyan), .22), transparent 50%),
+    radial-gradient(1000px 700px at 30% 120%, rgba(var(--blue), .18), transparent 55%),
+    linear-gradient(180deg, var(--bg0), var(--bg1));
+}
+
+/* Dock-safe padding is already on .app-shell; prevent pages adding a second huge bottom gap */
+.content-surface :where(.wizardObservations){
+  margin-bottom: 18px;
+}
+/* =======================================================================
+   [PAGE TRANSITION] — Route wrapper stability
+   Used by: components/PageTransition.jsx (.pageTransition)
+   Goal: prevent horizontal overflow during transforms + keep dock-safe consistent
+   ======================================================================= */
+
+.pageTransition{
+  width: 100%;
+  max-width: 100%;
+
+  /* Avoid micro horizontal scroll caused by transform/blur on wide children */
+  overflow-x: clip;
+}
+
+@supports not (overflow: clip){
+  .pageTransition{ overflow-x: hidden; }
+}
+
+/* Let .app-shell own the dock spacing; keep .safe only for true safe-area padding */
+.pageTransition.safe{
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
+/* =======================================================================
+   [BOTTOMNAV FIX] — Mobile sticky (no overlap) + Desktop fixed dock
+   Used by: components/BottomBar.jsx (.bottomBar--adaptive)
+   Goal: stop overlaying Wizard/Results forms on mobile while keeping desktop pro dock
+   ======================================================================= */
+
+.bottomBar.bottomBar--adaptive{
+  /* default: mobile-first = sticky (takes space in flow, no overlap) */
+  position: sticky;
+  left: auto;
+  right: auto;
+  bottom: 0;
+
+  /* keep it above content visually */
+  z-index: 40;
+
+  /* in flow => pointer events normal */
+  pointer-events: auto;
+
+  /* align with shell padding (same as before) */
+  padding-left: var(--shell-pad-x);
+  padding-right: var(--shell-pad-x);
+
+  /* breathing room above the dock so it doesn’t feel glued to content */
+  margin-top: 14px;
+}
+
+/* Desktop pro: fixed dock (always visible) */
+@media (hover: hover) and (pointer: fine){
+  .bottomBar.bottomBar--adaptive{
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    /* when fixed, keep the old pointer-events model */
+    pointer-events: none;
+    margin-top: 0;
+  }
+
+  .bottomBar.bottomBar--adaptive .bottomBar-inner{
+    pointer-events: all;
+  }
+}
+
+/* =======================================================================
+   [WIZARD / PASTE TABLE FIX] — Bloques adicionales responsive (mobile)
+   Used by: Wizard.jsx (Bloques adicionales + contenido pegado tipo tabla)
+   Goal: never break layout; enable horizontal scroll when needed
+   ======================================================================= */
+
+/* Si el bloque contiene contenido ancho (tablas pegadas / columnas), que scrollee */
+.blockTable,
+.textarea-table,
+.pre{
+  max-width: 100%;
+}
+
+/* En móviles, lo que parezca “tabla pegada” debe poder desplazarse horizontalmente */
+.blockTable{
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Evita que el contenido fuerce el ancho del card */
+.blockTable :where(pre, .pre, textarea, .textarea, table){
+  max-width: 100%;
+}
+
+/* Si la “tabla pegada” está como texto monoespaciado, forzamos scroll en vez de wrap feo */
+.textarea-table,
+.blockTable :where(pre, .pre){
+  white-space: pre;
+  width: max-content;
+}
+
+/* Hint visual sutil (si ya usas hScrollHint, mejor; si no, no molesta) */
+.blockTable{
+  position: relative;
+}
+.blockTable::after{
+  content:"";
+  position:absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 38px;
+  pointer-events:none;
+  background: linear-gradient(90deg, transparent, rgba(7,10,20,.72));
+  opacity: .85;
+}
+
+/* Scrollbar sutil para este caso */
+.blockTable::-webkit-scrollbar{ height: 10px; }
+.blockTable::-webkit-scrollbar-track{ background: rgba(255,255,255,.03); border-radius: 999px; }
+.blockTable::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.14); border-radius: 999px; }
+.blockTable::-webkit-scrollbar-thumb:hover{ background: rgba(255,255,255,.18); }
+
+/* =======================================================================
+   [WIZARD BLOCKS] — Text free + table paste responsive
+   Used by: pages/Wizard.jsx (.wizardBlockCard/.wizardBlockTextarea/...)
+   Goal: table paste never breaks mobile, free text feels native, desktop stays pro
+   ======================================================================= */
+
+.wizardBlockCard{
+  /* Prevent inner scroll areas from clipping glass corners weirdly */
+  overflow: hidden;
+}
+
+.blockBody{
+  margin-top: 10px;
+}
+
+/* Textareas in blocks: stable sizing & no layout push */
+.wizardBlockTextarea{
+  width: 100%;
+  max-width: 100%;
+  display: block;
+
+  /* smoother typing + less jump */
+  line-height: 1.45;
+  font-size: 13px;
+
+  /* iOS feels better when textarea scrolls */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Free text: preserve line breaks, allow wrapping */
+.wizardBlockTextarea--free{
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+}
+
+/* Table paste: DO NOT wrap; instead enable horizontal scroll lane */
+.wizardBlockHScroll{
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+}
+
+/* Make textarea behave like a “sheet” inside the h-scroll lane */
+.wizardBlockTextarea--table{
+  white-space: pre;
+  word-break: normal;
+  overflow: auto;
+
+  /* key: allow width to grow with content and trigger horizontal scroll */
+  width: max-content;
+  min-width: 760px;
+
+  /* visual density */
+  padding: 12px;
+}
+
+/* On tiny phones, slightly reduce the minimum “sheet” width */
+@media (max-width: 420px){
+  .wizardBlockTextarea--table{ min-width: 680px; }
+}
+
+/* =======================================================================
+   [BLOCK CARDS FIX] — Inner blocks full-width + textarea stretch (Wizard/Results)
+   Used by: Wizard.jsx blocks (.block, .blockHead, .blockBody, .wizardBlockTextarea)
+   Goal: sub-cards adapt on mobile; textareas fill width; table feels like a sheet
+   ======================================================================= */
+
+/* Inner block card: stop “nested card” look from shrinking the textarea */
+.block{
+  display: grid;
+  gap: 10px;
+  padding: 14px;                 /* override glass.pad default without changing markup */
+  border-radius: 18px;
+}
+
+/* Head row: pills wrap nicely and never force width */
+.blockHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+/* Make the title pill not steal space on small screens */
+.blockHead .pill{
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Body uses full width and avoids inner padding “double boxing” */
+.blockBody{
+  width: 100%;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+/* Textareas inside blocks must be FULL width */
+.block :where(textarea, .textarea){
+  width: 100%;
+  max-width: 100%;
+  display:block;
+  border-radius: 16px;
+
+  /* tighten look: textarea should feel integrated, not a tiny inset box */
+  padding: 12px 12px;
+}
+
+/* Free text: comfortable minimum height on mobile */
+.wizardBlockTextarea--free{
+  min-height: 96px;
+}
+
+/* Table lane: feels like a “sheet” that you can drag */
+.wizardBlockHScroll{
+  padding: 6px;                  /* creates a soft inset frame */
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(0,0,0,.10);
+}
+
+/* Table textarea: remove extra inset look & improve readability */
+.wizardBlockTextarea--table{
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.03);
+
+  /* it should look like a wide sheet */
+  min-height: 160px;
+  line-height: 1.35;
+}
+
+/* Mobile density tuning: blocks feel less cramped */
+@media (max-width: 420px){
+  .block{ padding: 12px; }
+  .blockHead{ gap: 8px; }
+}
+
+/* Desktop: a bit more breathing room */
+@media (min-width: 720px){
+  .block{ padding: 16px; }
+  .wizardBlockTextarea{ font-size: 13.5px; }
+}
+
+/* =======================================================================
+   [TOPBAR PRO] — Title clamp + consistent action slots + desktop-only hover
+   Used by: components/Topbar.jsx (.topbar--pro, .topbar-slot, .topbar-title)
+   ======================================================================= */
+
+.topbar--pro{
+  align-items: flex-start;
+}
+
+/* Left side should never push buttons off-screen */
+.topbar-left{
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Clamp long titles (mobile-first) */
+.topbar-title{
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kicker stays readable but never wraps awkwardly */
+.topbar-kicker{
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right side: always reserve stable slots, no inline fake buttons */
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.topbar-slot{
+  width: 40px;
+  height: 40px;
+  display:grid;
+  place-items:center;
+}
+
+/* Disable hover lift on touch devices to avoid weirdness */
+@media (hover: none) and (pointer: coarse){
+  .topbar-btnMotion{
+    transform: none !important;
+  }
+}
+
+/* =======================================================================
+   [TOAST PRO] — Glass + status glow + mobile-safe sizing
+   Used by: components/Toast.jsx (.toast)
+   ======================================================================= */
+
+.toast{
+  /* ensure it stays clickable/visible above everything */
+  pointer-events: none;
+}
+.toast > *{
+  pointer-events: auto;
+}
+
+/* Better spacing + prevent long text overflow */
+.toast-body{
+  min-width: 0;
+}
+.toast-title{
+  line-height: 1.15;
+}
+.toast-msg{
+  overflow-wrap: anywhere;
+}
+
+/* Subtle state glow (premium, controlled) */
+.toast.success{
+  border-color: rgba(90,255,180,.22);
+  box-shadow:
+    0 18px 60px rgba(0,0,0,.55),
+    0 0 0 4px rgba(90,255,180,.06);
+}
+.toast.error{
+  border-color: rgba(255,90,110,.26);
+  box-shadow:
+    0 18px 60px rgba(0,0,0,.55),
+    0 0 0 4px rgba(255,90,110,.06);
+}
+
+/* =======================================================================
+   [RESULTS] — Layout polish + spacing system + blocks/table stability
+   Used by: pages/Results.jsx (.results*, .resultsBlock*)
+   ======================================================================= */
+
+.results{
+  width: 100%;
+  max-width: 100%;
+}
+
+.resultsHeader{ margin-top: 0; }
+.resultsMetaPills{ margin-top: 10px; }
+.resultsSubcopy{ margin-top: 10px; }
+.resultsHeaderActions{ margin-top: 14px; }
+
+.resultsTabs{ margin-top: 14px; }
+
+.resultsTabStack{ margin-top: 14px; }
+.resultsSectionTitle{ margin-top: 6px; }
+
+.resultsKpiGrid{ margin-top: 12px; }
+.resultsMiniHead{ margin-top: 4px; }
+.resultsChart{ margin-top: 10px; }
+.resultsNextPills{ margin-top: 12px; }
+
+.resultsChips{ margin-top: 12px; }
+
+.resultsObservations{
+  margin-top: 14px;
+  margin-bottom: 28px;
+}
+.resultsObsPre{ margin-top: 10px; }
+
+.resultsBackWrap{ margin-bottom: 28px; }
+
+.resultsCard{ width: 100%; }
+.resultsEmptyText{ margin-top: 10px; }
+.resultsEmptyActions{ margin-top: 14px; }
+
+/* Blocks tab: make pasted/pre content feel like a primary panel */
+.resultsBlockCard{
+  overflow: hidden;
+}
+.resultsBlockPre{
+  margin-top: 12px;
+}
+
+/* TableFromPaste wrapper spacing */
+.resultsBlockTable{
+  margin-top: 12px;
+}
+
+/* =======================================================================
+   [LANDING v2] — Sellable layout (mobile-first, desktop split)
+   Used by: pages/Landing.jsx (.landing*)
+   ======================================================================= */
+
+.landingShell{
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--pad);
+  position: relative;
+  overflow: hidden;
+}
+
+.landingLayout{
+  width: var(--shell-inner);
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+/* Desktop: 2-column hero + sell panel */
+@media (min-width: 900px){
+  .landingLayout{
+    grid-template-columns: 1.3fr .9fr;
+    gap: 16px;
+  }
+}
+
+/* Subtle glow blobs behind */
+.landingGlow{
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  filter: blur(40px);
+  opacity: .45;
+}
+.landingGlow--a{
+  background: radial-gradient(520px 320px at 20% 20%, rgba(var(--violet), .28), transparent 60%);
+}
+.landingGlow--b{
+  background: radial-gradient(520px 320px at 75% 35%, rgba(var(--cyan), .22), transparent 60%);
+}
+
+.landingHero{
+  position: relative;
+  overflow: hidden;
+}
+
+.landingEm{
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.04);
+}
+
+.landingSub{
+  margin-top: 10px;
+}
+
+.landingProof{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.landingCtas{ margin-top: 16px; }
+
+/* CTAs */
+.landingPrimaryCta{
+  justify-content: space-between;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.landingSecondaryCta{
+  justify-content: center;
+  gap: 10px;
+}
+
+.landingPills{
+  display:flex;
+  flex-wrap:wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Right panel */
+.landingSell{
+  overflow: hidden;
+}
+
+.landingSellHead{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+}
+
+.landingSellTitle{
+  margin-top: 6px;
+}
+
+.landingSellTag{
+  flex: 0 0 auto;
+}
+
+.landingFeatures{
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.landingFeature{
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.03);
+}
+
+.landingFeatureIcon{
+  height: 36px;
+  width: 36px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  flex: 0 0 auto;
+}
+
+.landingFeatureTitle{
+  font-weight: 900;
+  letter-spacing: -.01em;
+  opacity: .94;
+}
+
+.landingFeatureText{
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(234,240,255,.74);
+}
+
+.landingDivider{
+  height: 1px;
+  background: rgba(255,255,255,.10);
+  margin: 14px 0;
+}
+
+.landingSellCta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.landingMiniBtn{
+  width: 100%;
+}
+
+@media (min-width: 520px){
+  .landingMiniBtn{
+    width: auto;
+  }
+}
+
+/* =======================================================================
+   [DASHBOARD v2] — Sellable layout (mobile-first, desktop split)
+   Used by: pages/Dashboard.jsx (.dash*)
+   ======================================================================= */
+
+.dashShell{
+  width: 100%;
+}
+
+.dashLayout{
+  margin-top: 10px;
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+/* Desktop: hero + side panel */
+@media (min-width: 980px){
+  .dashLayout{
+    grid-template-columns: 1.25fr .85fr;
+    gap: 16px;
+  }
+}
+
+.dashHeroTop{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashHeroMiniCta{
+  display:flex;
+  justify-content:flex-end;
+  flex: 1;
+}
+
+.dashQuickLink{
+  border-color: rgba(var(--cyan), .18);
+  box-shadow: 0 0 0 4px rgba(var(--cyan), .06);
+}
+
+.dashKpis{
+  margin-top: 12px;
+}
+
+.dashSub{
+  margin-top: 12px;
+}
+
+.dashBtnPrimary{
+  justify-content: space-between;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.dashHintRow{
+  margin-top: 12px;
+  display:flex;
+  justify-content:flex-start;
+}
+
+.dashSide{
+  position: relative;
+  overflow: hidden;
+}
+
+.dashSideHead{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+}
+
+.dashSideTitle{
+  margin-top: 6px;
+}
+
+.dashSideMeta{
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.dashMetaRow{
+  display:flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashMiniValue .kicker{
+  margin-top: 2px;
+}
+
+.dashMiniList{
+  margin-top: 10px;
+  display:flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashSideActions{
+  display:grid;
+  gap: 10px;
+}
+
+.dashSideFoot{
+  margin-top: 12px;
+}

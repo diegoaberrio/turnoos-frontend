@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- =====================================================================
+      [BASE / MOBILE-FIRST]
+      Used by: Global (render, safe-area, sharing)
+    ====================================================================== -->
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- =====================================================================
+      [THEME COLOR] — Prevent UI tint shifts (Android/Chrome address bar)
+      Used by: browser UI chrome during scroll
+    ====================================================================== -->
+    <meta name="theme-color" content="#070A14" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070A14" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#070A14" />
+
+    <meta
+      name="format-detection"
+      content="telephone=no, date=no, address=no, email=no"
+    />
+
+    <!-- =====================================================================
+      [SEO]
+      Used by: Google / previews / bookmarking
+    ====================================================================== -->
+    <title>TurnoOs — Cambio de Turno Inteligente (Demo)</title>
+    <meta
+      name="description"
+      content="TurnoOs es una demo premium para digitalizar el cambio de turno en centros de distribución logística: incidencias, tareas, KPIs y traspaso claro entre equipos con una interfaz dark glass."
+    />
+    <meta name="robots" content="index,follow" />
+    <!-- Para demo privada/cliente (recomendado): -->
+    <!-- <meta name="robots" content="noindex,nofollow" /> -->
+
+    <!-- Canonical (pon aquí tu dominio real cuando despliegues en producción) -->
+    <link rel="canonical" href="https://example.com/" />
+
+    <!-- =====================================================================
+      [BRAND ICONS]
+      Used by: Browser tab / shortcuts
+      (Mantengo el icono de Vite hasta que pongas el tuyo)
+    ====================================================================== -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+    <!-- =====================================================================
+      [SOCIAL PREVIEW] — Open Graph + Twitter
+      Used by: LinkedIn / WhatsApp / X / iMessage previews
+    ====================================================================== -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="TurnoOs" />
+    <meta property="og:title" content="TurnoOs — Cambio de Turno Inteligente (Demo)" />
+    <meta
+      property="og:description"
+      content="Demo premium para digitalizar el cambio de turno en centros de distribución: incidencias, tareas, KPIs y traspaso entre equipos con una UI dark glass."
+    />
+    <meta property="og:url" content="https://example.com/" />
+    <!-- Imagen recomendada 1200x630 (pon tu imagen real cuando la tengas) -->
+    <meta property="og:image" content="https://example.com/og-turnoos.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TurnoOs — Cambio de Turno Inteligente (Demo)" />
+    <meta
+      name="twitter:description"
+      content="Demo premium para digitalizar el cambio de turno en centros de distribución: incidencias, tareas, KPIs y traspaso entre equipos."
+    />
+    <meta name="twitter:image" content="https://example.com/og-turnoos.jpg" />
+
+    <!-- =====================================================================
+      [PERFORMANCE HINTS]
+      Used by: first paint / perceived speed
+      (No añade dependencias; solo pistas seguras)
+    ====================================================================== -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- =====================================================================
+      [ROOT BACKGROUND LOCK] — Fix “double tone” while scrolling
+      Used by: html/body/#root paint; prevents page-level backgrounds from tinting
+      NOTE: Minimal inline style; does not change app logic.
+    ====================================================================== -->
+    <style>
+      html {
+        background: #070A14;
+        background-color: #070A14;
+        color-scheme: dark;
+      }
+      body {
+        background: #070A14;
+        background-color: #070A14;
+        margin: 0;
+      }
+      #root {
+        min-height: 100vh;
+        background: transparent;
+      }
+    </style>
+
+    <!-- =====================================================================
+      [STRUCTURED DATA] — JSON-LD
+      Used by: SEO parsers / rich snippets (safe for demos)
+    ====================================================================== -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "TurnoOs",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Demo premium para digitalizar el cambio de turno en centros de distribución logística: incidencias, tareas, KPIs y traspaso claro entre equipos.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

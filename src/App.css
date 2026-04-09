@@ -1,0 +1,49 @@
+/* =======================================================================
+  [LEGACY / SAFE]
+  Used by: (si App.jsx o algún componente aún importa App.css)
+  Objetivo: NO interferir con el Design System global (index.css)
+  ======================================================================= */
+
+/* ✅ Neutraliza el template de Vite que colapsa el layout en desktop.
+   Importante: NO tocamos lógica; solo evitamos estilos peligrosos. */
+#root{
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+}
+
+/* -----------------------------------------------------------------------
+  [LEGACY VITE TEMPLATE] — dejado como referencia (NO activo)
+  Si en algún momento encuentras un componente que use .logo/.card,
+  puedes reactivar lo mínimo, pero por defecto esto sobra en TurnoOs.
+------------------------------------------------------------------------ */
+
+/*
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card { padding: 2em; }
+.read-the-docs { color: #888; }
+*/
